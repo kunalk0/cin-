@@ -1,16 +1,10 @@
 import './style.css';
-import { source, levels, iconFor, readRows } from './data.js';
-import officialRows from './nic-2025.json';
+import { levels, iconFor } from './data.js';
+import data from './nic-2025.json';
 import { icons } from './icons.js';
 
 const icon = (name, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.layers}</svg>`;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let data = officialRows;
-let dataset = '';
-try {
-  const stored = JSON.parse(localStorage.getItem('nic.workbook'));
-  if (stored?.rows?.length) ({rows:data, name:dataset} = stored);
-} catch { /* Storage is optional. */ }
 let active = null;
 let level = 'all';
 let query = '';
@@ -19,7 +13,6 @@ const app = document.querySelector('#app');
 app.innerHTML = `
 <header class="top"><div class="frame top-inner">
   <a class="brand" href="./"><span class="brand-icon">${icon('layers',21)}</span><span>NIC Explorer<small>INDUSTRY CLASSIFICATION</small></span></a>
-  <div class="top-actions"><a class="source-link" aria-label="Official workbook source" href="${source}" target="_blank" rel="noopener">${icon('external',16)} <span>Official source</span></a><label class="upload" for="file">${icon('upload',17)} <span>Upload workbook</span></label><input type="file" id="file" accept=".xlsx" class="sr-only"></div>
 </div></header>
 <main class="frame">
   <section class="hero">
@@ -29,7 +22,6 @@ app.innerHTML = `
     <div class="search-wrap">${icon('search',22)}<input type="search" id="search" aria-label="Search by code or activity" placeholder="Search by code or activity…" autocomplete="off"><kbd>/</kbd></div>
     </div>
   </section>
-  <div id="status" class="notice" role="status"></div>
   <section aria-labelledby="heading" class="directory">
     <div class="directory-head"><div><h2 id="heading">Browse by sector</h2><p id="subtitle"></p></div><label class="select-label" for="level"><span>Level</span><select id="level"><option value="all">All levels</option>${levels.map((name, i) => `<option value="${i}">${name}</option>`).join('')}</select></label></div>
     <div id="results"></div>
@@ -40,18 +32,7 @@ app.innerHTML = `
 
 const search = document.querySelector('#search');
 const results = document.querySelector('#results');
-const status = document.querySelector('#status');
 const detail = document.querySelector('#detail');
-
-function notice(message, error = false) {
-  status.classList.toggle('error', error);
-  status.innerHTML = `${icon(error ? 'alert' : 'info',17)}<span>${message}</span>`;
-}
-
-function showStatus() {
-  notice(dataset ? `<strong>Workbook loaded.</strong> ${escape(dataset)} · ${data.length.toLocaleString('en-IN')} entries` :
-    `<strong>Official NIC 2025 data.</strong> ${data.length.toLocaleString('en-IN')} codes from the Ministry of Statistics and Programme Implementation workbook.`);
-}
 
 function render() {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -144,38 +125,4 @@ document.addEventListener('keydown', event => {
     search.focus();
   }
 });
-document.querySelector('#file').addEventListener('change', async event => {
-  const [file] = event.target.files;
-  if (!file) return;
-  event.target.disabled = true;
-  notice('Reading workbook…');
-  try {
-    const { default: ExcelJS } = await import('exceljs/dist/exceljs.min.js');
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(await file.arrayBuffer());
-    const rows = readRows(workbook);
-    if (!rows.length) throw new Error('No classification rows found.');
-    data = rows;
-    dataset = file.name;
-    search.value = query = '';
-    document.querySelector('#level').value = level = 'all';
-    limit = 60;
-    let persisted = true;
-    try {
-      localStorage.setItem('nic.workbook', JSON.stringify({ rows, name: dataset }));
-    } catch {
-      persisted = false;
-      try { localStorage.removeItem('nic.workbook'); } catch { /* Storage is unavailable. */ }
-    }
-    showStatus();
-    if (!persisted) status.querySelector('span').append(' · Available until you close or reload this page.');
-    render();
-  } catch {
-    notice('Could not find classification codes in this file. Choose an Excel (.xlsx) workbook with code and description columns.', true);
-  } finally {
-    event.target.value = '';
-    event.target.disabled = false;
-  }
-});
-showStatus();
 render();
