@@ -1,0 +1,8 @@
+{
+  "name": "nic-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": { "exceljs": "4.4.0", "lucide-static": "0.563.0" },
+  "devDependencies": { "vite": "7.3.1" }
+}
