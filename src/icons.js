@@ -1,3 +1,5 @@
+import moon from 'lucide-static/icons/moon.svg?raw';
+import sun from 'lucide-static/icons/sun.svg?raw';
 import arrow from 'lucide-static/icons/arrow-right.svg?raw';
 import layers from 'lucide-static/icons/layers.svg?raw';
 import search from 'lucide-static/icons/search.svg?raw';
@@ -13,7 +15,7 @@ import utensils from 'lucide-static/icons/utensils.svg?raw';
 import x from 'lucide-static/icons/x.svg?raw';
 import copy from 'lucide-static/icons/copy.svg?raw';
 
-const artwork = { arrow, layers, search, sprout, mountain, factory, zap, droplets, 'hard-hat': hardHat, 'shopping-cart': shoppingCart, truck, utensils, x, copy };
+const artwork = { moon, sun, arrow, layers, search, sprout, mountain, factory, zap, droplets, 'hard-hat': hardHat, 'shopping-cart': shoppingCart, truck, utensils, x, copy };
 export const icons = Object.fromEntries(
   Object.entries(artwork).map(([name, svg]) => [name, svg.match(/<svg[^>]*>([\s\S]*?)<\/svg>/)[1]])
 );

@@ -13,6 +13,9 @@ const app = document.querySelector('#app');
 app.innerHTML = `
 <header class="top"><div class="frame top-inner">
   <a class="brand" href="./"><span class="brand-icon">${icon('layers',21)}</span><span>NIC Explorer<small>INDUSTRY CLASSIFICATION</small></span></a>
+  <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+    <span class="moon">${icon('moon', 19)}</span><span class="sun">${icon('sun', 19)}</span>
+  </button>
 </div></header>
 <main class="frame">
   <section class="hero">
@@ -33,6 +36,30 @@ app.innerHTML = `
 const search = document.querySelector('#search');
 const results = document.querySelector('#results');
 const detail = document.querySelector('#detail');
+const themeToggle = document.querySelector('.theme-toggle');
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+const pageTheme = document.documentElement.dataset;
+
+function isDarkMode() {
+  return pageTheme.theme ? pageTheme.theme === 'dark' : systemTheme.matches;
+}
+
+function updateThemeToggle() {
+  themeToggle.setAttribute('aria-pressed', String(isDarkMode()));
+}
+
+themeToggle.addEventListener('click', () => {
+  pageTheme.theme = isDarkMode() ? 'light' : 'dark';
+  try {
+    localStorage.setItem('nic.theme', pageTheme.theme);
+  } catch {
+    // The theme still applies to the current page.
+  }
+  updateThemeToggle();
+});
+systemTheme.addEventListener('change', updateThemeToggle);
+updateThemeToggle();
+
 
 function render() {
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
